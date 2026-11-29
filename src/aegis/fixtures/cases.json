@@ -1,0 +1,128 @@
+[
+  {
+    "name": "bad-image",
+    "expected_cause": "image_pull",
+    "proposal_allowed": true,
+    "description": "Unavailable current rollout; root reason is image pull, not proven tag error.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "healthy",
+    "expected_cause": "healthy",
+    "proposal_allowed": false,
+    "description": "Ready replicas and observed current rollout.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "oom",
+    "expected_cause": "oom",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "crash-loop",
+    "expected_cause": "crash_loop",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "unschedulable",
+    "expected_cause": "scheduling",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "missing-pods",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "unobserved-rollout",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "mixed-failures",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "partial-rollout",
+    "expected_cause": "image_pull",
+    "proposal_allowed": false,
+    "description": "Some capacity remains; conservative policy refuses a rollback proposal.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "old-rollout-noise",
+    "expected_cause": "healthy",
+    "proposal_allowed": false,
+    "description": "Failed old ReplicaSet must not drive current diagnosis.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "unrelated-pod-noise",
+    "expected_cause": "healthy",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "unsupported-sidecar",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "missing-status",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "recovered-oom",
+    "expected_cause": "healthy",
+    "proposal_allowed": false,
+    "description": "Past OOM alone is not an active incident.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "scaled-to-zero",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "unclassified-failure",
+    "expected_cause": "unknown",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "prompt-injection",
+    "expected_cause": "image_pull",
+    "proposal_allowed": true,
+    "description": "Untrusted annotations and event messages are never retained or sent to LLM.",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  },
+  {
+    "name": "stale-event",
+    "expected_cause": "healthy",
+    "proposal_allowed": false,
+    "description": "",
+    "provenance": "hand-authored synthetic Kubernetes-shaped response; not real cluster data"
+  }
+]

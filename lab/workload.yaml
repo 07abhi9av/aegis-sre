@@ -1,0 +1,49 @@
+# Synthetic HTTP workload. No real payment processing or data.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-api
+  namespace: aegis-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: aegis-payment-demo
+  template:
+    metadata:
+      labels:
+        app: aegis-payment-demo
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: payment-api
+          image: python:3.13-alpine
+          imagePullPolicy: IfNotPresent
+          workingDir: /tmp
+          command: [python, -m, http.server, "8080", --bind, 0.0.0.0]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]

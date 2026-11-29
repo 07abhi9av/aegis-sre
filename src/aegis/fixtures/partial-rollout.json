@@ -1,0 +1,140 @@
+{
+  "deployment": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "demo-deployment-001",
+      "resourceVersion": "42",
+      "generation": 2
+    },
+    "spec": {
+      "replicas": 2,
+      "template": {
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api:missing"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "observedGeneration": 2,
+      "availableReplicas": 1,
+      "updatedReplicas": 2
+    }
+  },
+  "replicasets": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current",
+          "namespace": "aegis-demo",
+          "uid": "rs-current",
+          "ownerReferences": [
+            {
+              "kind": "Deployment",
+              "uid": "demo-deployment-001",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "payment-api",
+                  "image": "example.invalid/aegis/payment-api:missing"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "pods": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current-01",
+          "namespace": "aegis-demo",
+          "uid": "pod-current-01",
+          "ownerReferences": [
+            {
+              "kind": "ReplicaSet",
+              "uid": "rs-current",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api:missing"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Pending",
+          "containerStatuses": [
+            {
+              "name": "payment-api",
+              "ready": false,
+              "restartCount": 0,
+              "imageID": "",
+              "state": {
+                "waiting": {
+                  "reason": "ImagePullBackOff",
+                  "message": "Synthetic registry response; not production telemetry."
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "metadata": {
+          "name": "payment-api-current-02",
+          "namespace": "aegis-demo",
+          "uid": "pod-current-02",
+          "ownerReferences": [
+            {
+              "kind": "ReplicaSet",
+              "uid": "rs-current",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api:missing"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Running",
+          "containerStatuses": [
+            {
+              "name": "payment-api",
+              "ready": true,
+              "restartCount": 0,
+              "imageID": "",
+              "state": {
+                "running": {}
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

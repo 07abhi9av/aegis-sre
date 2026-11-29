@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aegis-reader
+  namespace: aegis-demo
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: aegis-reader
+  namespace: aegis-demo
+rules:
+  - apiGroups: [apps]
+    resources: [deployments]
+    resourceNames: [payment-api]
+    verbs: [get]
+  - apiGroups: [apps]
+    resources: [replicasets]
+    verbs: [get, list]
+  - apiGroups: [""]
+    resources: [pods]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: aegis-reader
+  namespace: aegis-demo
+subjects:
+  - kind: ServiceAccount
+    name: aegis-reader
+    namespace: aegis-demo
+roleRef:
+  kind: Role
+  name: aegis-reader
+  apiGroup: rbac.authorization.k8s.io

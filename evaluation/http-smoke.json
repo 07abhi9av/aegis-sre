@@ -1,0 +1,13 @@
+{
+  "transport": "real Uvicorn process over loopback HTTP",
+  "health_status": 200,
+  "unauthenticated_fixtures_status": 401,
+  "docs_status": 200,
+  "fixture_count": 18,
+  "observed_cause": "image_pull",
+  "unapproved_export_status": 409,
+  "approved_export_status": 200,
+  "replayed_export_status": 409,
+  "cluster_contacted": false,
+  "tokens_recorded": false
+}

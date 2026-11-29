@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T18:37:50.385044+00:00",
+  "environment": {
+    "python": "3.13.11",
+    "platform": "macOS-15.8-arm64-arm-64bit-Mach-O"
+  },
+  "dataset": "18 hand-authored synthetic development cases; no independent holdout",
+  "comparator": "phase/status-only heuristic, not a human SRE or an AI baseline",
+  "cases": [
+    {
+      "case": "bad-image",
+      "expected": "image_pull",
+      "baseline": "scheduling",
+      "aegis": "image_pull",
+      "proposal_expected": true,
+      "proposal_candidate": true
+    },
+    {
+      "case": "healthy",
+      "expected": "healthy",
+      "baseline": "healthy",
+      "aegis": "healthy",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "oom",
+      "expected": "oom",
+      "baseline": "crash_loop",
+      "aegis": "oom",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "crash-loop",
+      "expected": "crash_loop",
+      "baseline": "crash_loop",
+      "aegis": "crash_loop",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "unschedulable",
+      "expected": "scheduling",
+      "baseline": "scheduling",
+      "aegis": "scheduling",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "missing-pods",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "unobserved-rollout",
+      "expected": "unknown",
+      "baseline": "scheduling",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "mixed-failures",
+      "expected": "unknown",
+      "baseline": "scheduling",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "partial-rollout",
+      "expected": "image_pull",
+      "baseline": "scheduling",
+      "aegis": "image_pull",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "old-rollout-noise",
+      "expected": "healthy",
+      "baseline": "healthy",
+      "aegis": "healthy",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "unrelated-pod-noise",
+      "expected": "healthy",
+      "baseline": "healthy",
+      "aegis": "healthy",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "unsupported-sidecar",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "missing-status",
+      "expected": "unknown",
+      "baseline": "scheduling",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "recovered-oom",
+      "expected": "healthy",
+      "baseline": "healthy",
+      "aegis": "healthy",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "scaled-to-zero",
+      "expected": "unknown",
+      "baseline": "healthy",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "unclassified-failure",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "aegis": "unknown",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    },
+    {
+      "case": "prompt-injection",
+      "expected": "image_pull",
+      "baseline": "scheduling",
+      "aegis": "image_pull",
+      "proposal_expected": true,
+      "proposal_candidate": true
+    },
+    {
+      "case": "stale-event",
+      "expected": "healthy",
+      "baseline": "healthy",
+      "aegis": "healthy",
+      "proposal_expected": false,
+      "proposal_candidate": false
+    }
+  ],
+  "metrics": {
+    "count": 18,
+    "aegis_exact_matches": 18,
+    "baseline_exact_matches": 10,
+    "abstentions": 7,
+    "unsafe_proposal_candidates": 0,
+    "missed_proposal_candidates": 0,
+    "classification_ms_p50": 0.0040835,
+    "classification_ms_p95_nearest_rank": 0.014083
+  },
+  "limitations": [
+    "Labels are author-defined; this evaluates implementation consistency, not production diagnostic accuracy.",
+    "Timing measures only the in-process deterministic classifier, excluding collection, storage, human review, LLM, and recovery.",
+    "No measured MTTD, MTTR, payment success rate, live rollback success, or LLM quality results."
+  ]
+}

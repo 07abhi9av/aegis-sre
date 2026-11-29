@@ -1,0 +1,104 @@
+{
+  "deployment": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "demo-deployment-001",
+      "resourceVersion": "42",
+      "generation": 2
+    },
+    "spec": {
+      "replicas": 1,
+      "template": {
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api:missing"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "observedGeneration": 1,
+      "availableReplicas": 0,
+      "updatedReplicas": 1
+    }
+  },
+  "replicasets": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current",
+          "namespace": "aegis-demo",
+          "uid": "rs-current",
+          "ownerReferences": [
+            {
+              "kind": "Deployment",
+              "uid": "demo-deployment-001",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "payment-api",
+                  "image": "example.invalid/aegis/payment-api:missing"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "pods": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current-01",
+          "namespace": "aegis-demo",
+          "uid": "pod-current-01",
+          "ownerReferences": [
+            {
+              "kind": "ReplicaSet",
+              "uid": "rs-current",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api:missing"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Pending",
+          "containerStatuses": [
+            {
+              "name": "payment-api",
+              "ready": false,
+              "restartCount": 0,
+              "imageID": "",
+              "state": {
+                "waiting": {
+                  "reason": "ImagePullBackOff",
+                  "message": "Synthetic registry response; not production telemetry."
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

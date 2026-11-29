@@ -1,0 +1,5 @@
+include requirements.lock
+recursive-include docs *.md
+recursive-include lab *.md *.yaml *.py *.sh
+recursive-include evaluation *.json
+recursive-include scripts *.py

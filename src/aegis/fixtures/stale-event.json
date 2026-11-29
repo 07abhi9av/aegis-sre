@@ -1,0 +1,112 @@
+{
+  "deployment": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "demo-deployment-001",
+      "resourceVersion": "42",
+      "generation": 2
+    },
+    "spec": {
+      "replicas": 1,
+      "template": {
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "observedGeneration": 2,
+      "availableReplicas": 1,
+      "updatedReplicas": 1
+    }
+  },
+  "replicasets": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current",
+          "namespace": "aegis-demo",
+          "uid": "rs-current",
+          "ownerReferences": [
+            {
+              "kind": "Deployment",
+              "uid": "demo-deployment-001",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "template": {
+            "spec": {
+              "containers": [
+                {
+                  "name": "payment-api",
+                  "image": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "pods": {
+    "items": [
+      {
+        "metadata": {
+          "name": "payment-api-current-01",
+          "namespace": "aegis-demo",
+          "uid": "pod-current-01",
+          "ownerReferences": [
+            {
+              "kind": "ReplicaSet",
+              "uid": "rs-current",
+              "controller": true
+            }
+          ]
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "payment-api",
+              "image": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+            }
+          ]
+        },
+        "status": {
+          "phase": "Running",
+          "containerStatuses": [
+            {
+              "name": "payment-api",
+              "ready": true,
+              "restartCount": 0,
+              "imageID": "docker-pullable://example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "state": {
+                "running": {}
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "events": {
+    "items": [
+      {
+        "reason": "FailedScheduling",
+        "involvedObject": {
+          "uid": "pod-old"
+        },
+        "message": "Old synthetic event"
+      }
+    ]
+  }
+}
