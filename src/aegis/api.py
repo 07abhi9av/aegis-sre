@@ -1,11 +1,13 @@
 import os
 import secrets
+from importlib.resources import files
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, FastAPI, Query, Request
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
 from aegis.engine import investigate
@@ -35,8 +37,8 @@ def create_app(db_path: Path | None = None, api_token: str | None = None) -> Fas
     store = Store(db_path or Path(os.environ.get("AEGIS_DB", ".aegis/state.db")))
     app = FastAPI(
         title="Aegis SRE — local incident workbench",
-        version="0.1.0",
-        description="Synthetic incident replay API. Live read-only collection is CLI-only. No cluster mutation endpoints.",
+        version="1.0.0",
+        description="Incident workbench: replay workflows and read-only live evidence review. Cluster execution is a separate CLI with separate credentials.",
     )
     security = HTTPBearer(auto_error=False)
 
@@ -51,6 +53,23 @@ def create_app(db_path: Path | None = None, api_token: str | None = None) -> Fas
             raise HTTPException(status_code=401, detail="Valid bearer token required")
 
     router = APIRouter(dependencies=[Depends(authenticate)])
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def workbench():
+        return HTMLResponse(
+            files("aegis").joinpath("web/index.html").read_text(),
+            headers={
+                "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+                "X-Content-Type-Options": "nosniff",
+                "Cache-Control": "no-store",
+            },
+        )
+
+    app.mount("/assets", StaticFiles(directory=str(files("aegis").joinpath("web"))), name="assets")
+
+    @router.get("/incidents")
+    def list_incidents(limit: int = Query(50, ge=1, le=100), offset: int = Query(0, ge=0)):
+        return store.incidents(limit, offset)
 
     def replay_incident(ident: str):
         snapshot = store.incident(ident)
@@ -93,8 +112,23 @@ def create_app(db_path: Path | None = None, api_token: str | None = None) -> Fas
 
     @router.get("/incidents/{ident}")
     def get_incident(ident: str):
-        s = replay_incident(ident)
+        s = store.incident(ident)
         return {"id": ident, "snapshot": s, "diagnosis": investigate(s)}
+
+    @router.get("/incidents/{ident}/report", response_class=PlainTextResponse)
+    def report(ident: str):
+        from aegis.report import incident_report
+
+        return incident_report(ident, store.incident(ident))
+
+    @router.post("/incidents/{ident}/demo-plan", status_code=201)
+    def demo_plan(ident: str):
+        from aegis.planner import capture_baseline
+
+        s = replay_incident(ident)
+        p = make_plan(s, capture_baseline(load_case("healthy"), "synthetic-baseline"))
+        store.add_plan(p, s)
+        return plan_view(p)
 
     @router.post("/incidents/{ident}/plans", status_code=201)
     def propose(ident: str, baseline: Baseline):

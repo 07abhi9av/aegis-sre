@@ -1,0 +1,61 @@
+{
+  "id": "63760d35314c580faedfbc385dc6ffb7",
+  "snapshot": {
+    "source": "live",
+    "context": "kind-aegis",
+    "collected_at": "2026-11-30T05:33:53.256835Z",
+    "deployment": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "38239a9c-48b9-4c39-83de-98f1770bc28f",
+      "resource_version": "2462",
+      "generation": 9,
+      "observed_generation": 9,
+      "desired": 1,
+      "available": 0,
+      "updated": 1,
+      "container": "payment-api",
+      "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+    },
+    "pods": [
+      {
+        "uid": "4888618f-1559-4126-b0b4-462a217e38cc",
+        "name": "payment-api-6f575b5598-xx4n9",
+        "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+        "image_id": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+        "ready": false,
+        "phase": "Running",
+        "waiting": "CrashLoopBackOff",
+        "last_termination": "Other",
+        "restarts": 1,
+        "unschedulable": false
+      }
+    ],
+    "complete": true,
+    "gaps": []
+  },
+  "diagnosis": {
+    "cause": "crash_loop",
+    "summary": "Current containers are repeatedly failing. Exit diagnostics are needed before choosing a remediation.",
+    "evidence": [
+      {
+        "ref": "/deployment/image",
+        "fact": "Rollout image: docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+      },
+      {
+        "ref": "/deployment/available",
+        "fact": "Available 0/1; observed generation 9/9"
+      },
+      {
+        "ref": "/pods/0",
+        "fact": "payment-api-6f575b5598-xx4n9: ready=False, waiting=CrashLoopBackOff, last termination=Other, unschedulable=False, restarts=1"
+      }
+    ],
+    "next_checks": [
+      "Review sanitized application exit diagnostics locally.",
+      "Check configuration and dependency health."
+    ],
+    "rollback_candidate": false,
+    "certainty": "observed"
+  }
+}

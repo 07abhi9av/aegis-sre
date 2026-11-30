@@ -1,0 +1,60 @@
+{
+  "id": "f47071b4a8d0613ca16f332496a64be7",
+  "snapshot": {
+    "source": "live",
+    "context": "kind-aegis",
+    "collected_at": "2026-11-30T05:33:18.610758Z",
+    "deployment": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "38239a9c-48b9-4c39-83de-98f1770bc28f",
+      "resource_version": "2388",
+      "generation": 8,
+      "observed_generation": 8,
+      "desired": 1,
+      "available": 1,
+      "updated": 1,
+      "container": "payment-api",
+      "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+    },
+    "pods": [
+      {
+        "uid": "12cfafa6-63df-499e-ba91-cc74c4d5664f",
+        "name": "payment-api-55f469dcb8-458bv",
+        "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+        "image_id": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+        "ready": true,
+        "phase": "Running",
+        "waiting": "None",
+        "last_termination": "None",
+        "restarts": 0,
+        "unschedulable": false
+      }
+    ],
+    "complete": true,
+    "gaps": []
+  },
+  "diagnosis": {
+    "cause": "healthy",
+    "summary": "The observed rollout has its desired available replicas and ready current pods.",
+    "evidence": [
+      {
+        "ref": "/deployment/image",
+        "fact": "Rollout image: docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e"
+      },
+      {
+        "ref": "/deployment/available",
+        "fact": "Available 1/1; observed generation 8/8"
+      },
+      {
+        "ref": "/pods/0",
+        "fact": "payment-api-55f469dcb8-458bv: ready=True, waiting=None, last termination=None, unschedulable=False, restarts=0"
+      }
+    ],
+    "next_checks": [
+      "Confirm service-level success and latency; pod readiness alone does not prove payment correctness."
+    ],
+    "rollback_candidate": false,
+    "certainty": "observed"
+  }
+}

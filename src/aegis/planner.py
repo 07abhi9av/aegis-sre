@@ -61,7 +61,7 @@ def make_plan(s: Snapshot, b: Baseline, at=None) -> Plan:
         created_at=at,
         expires_at=min(at + timedelta(minutes=5), s.collected_at + timedelta(minutes=5)),
         patch=patch,
-        risk="A previous healthy digest does not prove business or schema compatibility. Operator must review rollback compatibility. Export only; no cluster writes. For GitOps, change the desired image in Git instead of applying an out-of-band patch.",
+        risk="A previous healthy digest does not prove business or schema compatibility. Review compatibility before approval. Export is the default; a separate execution approval and dedicated local-lab write credential are required for the CLI executor. For GitOps, change the desired image in Git instead of applying an out-of-band patch.",
         verification=[
             "Deployment observedGeneration reaches generation and all desired replicas are updated/available.",
             "Current pods are ready and reference the approved digest.",

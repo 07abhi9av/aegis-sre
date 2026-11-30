@@ -1,31 +1,34 @@
 # Threat model
 
-## Trust and assets
+## Trust boundary
 
-This version is a single-user local workbench on a trusted Mac. Assets are the local lab credentials, incident metadata, baseline image identity, plan integrity, approval capability, and local action history. The OS user, installed kubectl binary, Python runtime, package dependencies, and manually selected dedicated lab kubeconfig are trusted. A process running as the same OS user can edit the database, replace the executable, or bypass the CLI. This is not a multi-tenant or independently authenticated approval system.
+V1 is a single-user local workbench for a disposable lab. The OS user, filesystem, Python/kubectl binaries, dependency supply chain, and explicitly selected lab configurations are trusted. A process running as the same OS user can change the database, substitute a baseline, or bypass the application. Actor names are attribution strings, not independently verified identities. This is not two-person approval, multi-tenancy, or production authorization.
 
-All pod-originated content, labels, event/log text, model responses, and network input are untrusted. Actor names record local attribution; they are not verified identities. A single API bearer token protects the replay API, not role separation between investigators and approvers.
+Untrusted inputs include workload-originated data, annotations, event/log messages, HTTP bodies, and model output. Assets include lab credentials, image identity, incident metadata, approval capability, workflow integrity, and history. Generated configs/tokens/database live in ignored paths. Never use employer credentials or raw production incident dumps.
 
-## Threats and controls
-
-| Threat | Control in this slice | Residual limitation |
+| Threat | V1 control | Residual limit |
 |---|---|---|
-| Accidental employer/production access | No discovery of default kubeconfig. Explicit lab file; fixed `kind-aegis`, `aegis-demo`; HTTPS loopback IP only; no proxy URL or credential plugins | Local tunnels can point to remote systems; local naming is not proof of ownership. Use only a disposable generated kind config |
-| Read credentials used for mutation | Collector only exposes fixed `config view` and `get` commands; read-only lab Role; no executor | Lab setup uses a separate admin kubeconfig; keep it separate. kubectl and filesystem are trusted |
-| Prompt injection through logs/events/annotations | Those fields never survive normalization; model receives only classification enum, certainty, proposal flag, and reference paths | Model prose may still be incorrect or contain instructions. Display as untrusted and do not execute it |
-| Model invents remediation | No tool calling, no model input to planner, schema rejects extra fields, references must belong to evidence packet | Citation membership does not verify a statement's meaning |
-| Exfiltration or paid model calls | No provider by default; fixed 127.0.0.1 Ollama address, no proxies or redirects; no model download | A separately configured daemon could use upstream services. Use an installed local model in local-only mode |
-| Wrong workload selected | Owner UID/controller checks, full current-template match, fixed namespace, validated names | Unsupported admission mutations may produce abstention; RBAC is the real cluster security boundary |
-| Stale review / replacement resource | Five-minute evidence/plan TTL, complete plan hash, live recollection, UID/resourceVersion/container/image JSON Patch tests | No atomic snapshot across Pods/ReplicaSets/Deployment; business compatibility is human-reviewed |
-| Unapproved or replayed export | High-entropy one-time approval token stored as SHA-256; transactional state transitions and constant-time token comparison | Exported files can be copied. No apply-time expiry or live execution is provided |
-| Approval token leakage | Tokens omitted from audit; CLI reads token from environment rather than command-line argument; API request body, no access log | Shell environment/history, terminal capture, OS inspection, or user-written files can still leak tokens |
-| Secret leakage in collected errors | Raw kubectl stderr is not emitted; arbitrary messages and configuration values not persisted | Whole Pod/Deployment objects temporarily enter memory. Image/name/UID metadata remains visible locally |
-| Local API misuse | Bind 127.0.0.1, minimum-length bearer token, no permissive CORS, no live kubeconfig endpoint or shell execution | No TLS, rate limits, federated auth, or hardened shared-network deployment |
-| Local history tampering | Atomic successful transition history; database file mode 0600 | History is not append-only against the OS user, encrypted, signed, or tamper-evident. Denied attempts are returned as errors, not persisted audit entries |
-| Denial of service | 5-second kubectl request timeout, 10-second subprocess timeout, 30-second collection window, 100 normalized pod cap, 2 MB post-read response cap | Captured subprocess/HTTP responses are buffered before size checks. Not a hardened resource boundary for hostile clusters |
+| Accidental production access | Explicit dedicated config; fixed context/namespace; HTTPS loopback IP only; no insecure TLS, proxies, or credential plugins | A local tunnel can front another system. Local naming is not proof of ownership; use only the generated disposable cluster |
+| Read credential used to write | Fixed read collector; separate reader and executor ServiceAccounts; real reader patch and Secret requests are denied in experiment | Local OS user and kubectl binary are trusted |
+| Over-broad remediation | Single named Deployment, digest-only policy, full plan hash, exact evidence binding, deterministic patch reconstruction | Kubernetes RBAC bounds verb/resource, not individual JSON fields. Executor code is trusted |
+| Stale or recreated workload | Five-minute evidence/plan TTL; reader/writer identity comparison; server-enforced UID/resourceVersion/container/image tests | Resource collection is not atomic; approval is not a compatibility proof |
+| Export capability used to execute | Separate approval purpose stored transactionally; no execution HTTP endpoint; synthetic execution approval refused | A user holding an admin config can independently bypass the product |
+| Double execution / process crash | Durable token consumption before write; unique execution row; concurrent-claim tests; no automatic write retry | A crash can leave executing. Reconcile cluster state manually before issuing a fresh plan |
+| Write reply lost | Uncertain state rather than retry or success; token remains consumed | Application cannot atomically commit SQLite and Kubernetes; uncertainty is inherent |
+| Rollback accepted but service still broken | Poll read-only for complete rollout and exact running digest; verification_failed is distinct from success; independent demo ledger probes | Demo idempotency is not general application or financial correctness |
+| Prompt injection | Free-text messages/logs/annotations discarded; model receives only classification enums, candidate flag and evidence-reference paths; model has no tools | Prose can still be wrong. Citation membership is not semantic verification |
+| Exfiltration / paid inference | Model disabled by default; fixed loopback Ollama address, no proxies/redirects; no model download | A separately configured daemon may use upstream providers. Use a local model in local-only mode |
+| Local API abuse / browser injection | Loopback binding, bearer authentication, no permissive CORS; static UI CSP; dynamic data rendered using textContent, not HTML injection | No network TLS, rate limits, federated auth, or hardened shared deployment. Browser tab session storage contains the bearer token |
+| Credential leakage | Tokens excluded from audit/reports; CLI approval token supplied via environment; generated files mode 0600 and ignored | OS inspection, shell history, terminal captures, browser scripts, or copied files may still leak credentials |
+| History tampering | Atomic successful transition events with private database file | Local history is not immutable, signed, encrypted, or tamper-evident. Pre-claim denials are errors; the harness records tested denials separately |
+| Resource exhaustion | kubectl request/subprocess/collection timeouts; normalized pod and response-size limits; bounded verification polling | Responses are buffered before size checks; not a hardened hostile-cluster boundary |
 
-## Explicit exclusions
+## Recovery semantics
 
-No Secrets API, log collection, node exec, pod exec, application traffic capture, cloud credentials, production writes, LLM tool access, automated patch application, credential vault, or employer data is included. Avoid importing real incident dumps into fixtures. All committed incident examples are authored synthetic data.
+Exported files can be copied; export expiry cannot be enforced by Kubernetes from a JSON file. The optional executor checks expiry immediately before apply, but API processing can finish after that instant. The JSON Patch tests protect against intervening resource changes. No automatic retry is performed after a claim, even for uncertain outcomes. Inspect `aegis execution PLAN_ID`, collect fresh evidence, and reconcile observed state before any new approval.
 
-Before a production pilot, separate identities and roles, implement an isolated executor or GitOps PR flow, enforce policy at execution, sign image/baseline provenance as required, externalize audit storage, add bounded streaming collection, and measure failure/recovery behavior under real cluster conditions. These are future requirements, not current guarantees.
+Keep the dedicated executor config separate from the web process. Its RBAC permits patch on `payment-api` only and read-only workload inspection; it cannot list Secrets, exec into pods, delete namespaces, or patch other Deployments. The experiment's admin config exists solely for explicit lab setup/fault injection and is never loaded by the web server or ordinary collector.
+
+## Production exclusions
+
+No real financial transactions, employer data, production writes, log/Secret collection, remote cloud provisioning, model tool use, automatic memory/replica changes, or production compliance claim is included. Before a production pilot, independently authenticated roles, execution policy enforcement outside a trusted local process, supply-chain/baseline attestations, external audit, bounded streaming collection, and workload-specific verification remain necessary.

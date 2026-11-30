@@ -2,7 +2,13 @@
 
 Run commands from the repository root after the README installation. Offline replay needs no kubectl, cluster, model, credentials, or cloud resources.
 
-## 1. See the complete slice
+## Browser workbench
+
+Open `http://127.0.0.1:8000/`, connect with the local token, choose **bad image**, and select **Investigate scenario**. Read the observations, choose **Review rollback proposal**, inspect the patch and compatibility risk, check the explicit review acknowledgment, approve the synthetic export, and download it. The capability is consumed after one export. Choose **mixed failures** to see abstention and no permitted proposal.
+
+Real lab packets collected through the CLI appear in the same workbench, clearly labeled **Live Kubernetes lab evidence**. They support evidence inspection and Markdown download; live planning/approval/execution remain in the isolated CLI. No server endpoint loads the executor credential.
+
+## 1. See the offline slice
 
 ```sh
 aegis demo
@@ -87,7 +93,7 @@ Only the deterministic result, certainty, candidate flag, and allowed reference 
 
 ## 5. Optional real Kubernetes
 
-Follow [the kind lab](../lab/README.md). That path requires Docker/kind, network access for public images, and a disposable cluster. It has not been executed in the initial validation. Never substitute an employer or production kubeconfig.
+Follow [the kind lab](../lab/README.md). The real local experiment has now been executed; [its evidence](../evaluation/live/latest.json) records four fault classes, scoped approval/refusal checks, actual rollback and independent ledger verification. Never substitute an employer or production kubeconfig.
 
 ## Troubleshooting
 

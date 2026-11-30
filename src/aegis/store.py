@@ -26,7 +26,12 @@ class Store:
                 CREATE TABLE IF NOT EXISTS audit (
                     seq INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL,
                     action TEXT NOT NULL, target TEXT NOT NULL, actor TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS executions (
+                    plan_id TEXT PRIMARY KEY, status TEXT NOT NULL, result TEXT NOT NULL);
             """)
+            columns = {r[1] for r in db.execute("PRAGMA table_info(plans)")}
+            if "purpose" not in columns:
+                db.execute("ALTER TABLE plans ADD COLUMN purpose TEXT NOT NULL DEFAULT 'export'")
         path.chmod(0o600)
 
     @contextmanager
@@ -67,7 +72,7 @@ class Store:
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
-                "INSERT INTO plans VALUES(?,?,?,?,NULL)",
+                "INSERT INTO plans(id,plan,snapshot,status,token_hash) VALUES(?,?,?,?,NULL)",
                 (p.id, p.model_dump_json(), s.model_dump_json(), "proposed"),
             )
             self.audit_event(db, "proposed", p.id, "local")
@@ -80,8 +85,10 @@ class Store:
             raise KeyError("Plan not found")
         return Plan.model_validate_json(row[0]), Snapshot.model_validate_json(row[1])
 
-    def approve(self, ident: str, review_hash: str, actor: str) -> str:
+    def approve(self, ident: str, review_hash: str, actor: str, purpose: str = "export") -> str:
         TypeAdapter(Identifier).validate_python(actor)
+        if purpose not in {"export", "execute"}:
+            raise PolicyError("Unknown approval purpose")
         token = secrets.token_urlsafe(32)
         with self.connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -89,6 +96,8 @@ class Store:
             if not row:
                 raise KeyError("Plan not found")
             p = Plan.model_validate_json(row["plan"])
+            if purpose == "execute" and p.source != "live":
+                raise PolicyError("Synthetic evidence cannot authorize live execution")
             if row["status"] != "proposed" or p.expires_at <= now():
                 raise PolicyError("Plan expired or already approved/exported")
             if not secrets.compare_digest(
@@ -97,10 +106,12 @@ class Store:
             ):
                 raise PolicyError("Review hash does not match the exact plan")
             db.execute(
-                "UPDATE plans SET status='approved',token_hash=? WHERE id=?",
-                (hashlib.sha256(token.encode()).hexdigest(), ident),
+                "UPDATE plans SET status='approved',token_hash=?,purpose=? WHERE id=?",
+                (hashlib.sha256(token.encode()).hexdigest(), purpose, ident),
             )
-            self.audit_event(db, "approved", ident, actor)
+            self.audit_event(
+                db, "approved" if purpose == "export" else "approved_execute", ident, actor
+            )
             db.commit()
         return token
 
@@ -112,8 +123,12 @@ class Store:
                 raise KeyError("Plan not found")
             p = Plan.model_validate_json(row["plan"])
             original = Snapshot.model_validate_json(row["snapshot"])
-            if row["status"] != "approved" or not secrets.compare_digest(
-                row["token_hash"] or "", hashlib.sha256(token.encode()).hexdigest()
+            if (
+                row["purpose"] != "export"
+                or row["status"] != "approved"
+                or not secrets.compare_digest(
+                    row["token_hash"] or "", hashlib.sha256(token.encode()).hexdigest()
+                )
             ):
                 raise PolicyError("A valid unused approval token is required")
             if p.expires_at <= now():
@@ -140,6 +155,87 @@ class Store:
             self.audit_event(db, "exported", ident, "approval-token-holder")
             db.commit()
         return artifact
+
+    def claim_execution(self, ident: str, token: str, current: Snapshot) -> Plan:
+        """Consume a capability BEFORE the first write. A crash never makes it reusable."""
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT * FROM plans WHERE id=?", (ident,)).fetchone()
+            if not row:
+                raise KeyError("Plan not found")
+            p = Plan.model_validate_json(row["plan"])
+            original = Snapshot.model_validate_json(row["snapshot"])
+            if p.source != "live" or current.source != "live":
+                raise PolicyError("Execution requires live evidence")
+            if (
+                row["purpose"] != "execute"
+                or row["status"] != "approved"
+                or not secrets.compare_digest(
+                    row["token_hash"] or "", hashlib.sha256(token.encode()).hexdigest()
+                )
+            ):
+                raise PolicyError(
+                    "An unused execution approval is required; export tokens cannot execute"
+                )
+            if p.expires_at <= now():
+                raise PolicyError("Plan expired")
+            assert_fresh(current)
+            if original.fingerprint() != p.snapshot_hash or original.model_dump(
+                exclude={"collected_at"}
+            ) != current.model_dump(exclude={"collected_at"}):
+                raise PolicyError("Evidence changed since review")
+            db.execute("UPDATE plans SET status='executing',token_hash=NULL WHERE id=?", (ident,))
+            db.execute("INSERT INTO executions VALUES(?,?,?)", (ident, "executing", "{}"))
+            self.audit_event(db, "execution_claimed", ident, "execution-token-holder")
+            db.commit()
+        return p
+
+    def finish_execution(self, ident: str, status: str, result: dict):
+        allowed = {
+            "executing": {"applied", "failed", "uncertain"},
+            "applied": {"verified", "verification_failed", "uncertain"},
+        }
+        with self.connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status FROM executions WHERE plan_id=?", (ident,)).fetchone()
+            if not row or status not in allowed.get(row[0], set()):
+                raise PolicyError("Invalid execution transition")
+            db.execute(
+                "UPDATE executions SET status=?,result=? WHERE plan_id=?",
+                (status, canonical(result), ident),
+            )
+            db.execute("UPDATE plans SET status=? WHERE id=?", (status, ident))
+            self.audit_event(db, "execution_" + status, ident, "local-executor")
+            db.commit()
+
+    def execution(self, ident: str) -> dict:
+        with self.connect() as db:
+            row = db.execute(
+                "SELECT status,result FROM executions WHERE plan_id=?", (ident,)
+            ).fetchone()
+        if not row:
+            raise KeyError("Execution not found")
+        return {"plan_id": ident, "status": row[0], "result": json.loads(row[1])}
+
+    def incidents(self, limit: int = 50, offset: int = 0) -> list[dict]:
+        from aegis.engine import investigate
+
+        with self.connect() as db:
+            rows = db.execute(
+                "SELECT id,snapshot FROM incidents ORDER BY rowid DESC LIMIT ? OFFSET ?",
+                (limit, offset),
+            ).fetchall()
+        return [
+            {
+                "id": r[0],
+                "source": (s := Snapshot.model_validate_json(r[1])).source,
+                "collected_at": s.collected_at.isoformat(),
+                "deployment": s.deployment.name,
+                "cause": investigate(s).cause,
+                "rollback_candidate": investigate(s).rollback_candidate,
+            }
+            for r in rows
+        ]
 
     def audit(self) -> list[dict]:
         with self.connect() as db:

@@ -1,37 +1,33 @@
-# Recorded local validation
+# Recorded validation
 
-The first implementation was run on macOS 15.8, Apple Silicon, using Python 3.13.11. An initial workspace check found Python 3.9 as the system default and an installed Homebrew Python 3.13; the project uses the latter. kubectl and Helm were present. Docker and kind were absent. No employer kubeconfig, incident data, cloud account, or paid model was used.
+## V1 local checks — November 30, 2026
 
-## Executed checks
+Host: Apple Silicon, macOS 15.8, Python 3.13.11. The system initially lacked Docker/kind; the v1 work installed official Homebrew Docker, kind v0.33.0, Lima and Colima, then created a dedicated 2-CPU/4-GiB local VM with no home mount and a disposable kind cluster running Kubernetes v1.37.0. The active Docker context was not changed. No employer configuration/data, paid cloud or paid model was used.
 
-| Check | Observed result |
+| Executed check | Observed result |
 |---|---|
-| Fresh repository `.venv` from `requirements.lock`, editable project install | Passed |
-| `pytest -q` | 56 passed, without warnings |
-| `ruff check src tests` | Passed |
-| `ruff format --check src tests` | Passed |
-| `python -m pip check` | No broken requirements |
-| `python -m compileall -q src lab/reader_config.py` | Passed |
-| `sh -n lab/up.sh` | Passed; syntax only, no lab created |
-| YAML parsing of three lab manifests and CI workflow | Passed; syntax only, not Kubernetes admission validation |
-| `python -m build` | Source distribution and wheel built successfully |
-| Install built wheel into separate target, isolated import | All 18 fixtures loaded; bad-image case classified as image_pull without source-tree import |
-| Actual Uvicorn subprocess on loopback with HTTP client | Health/docs reachable; bearer required; incident → proposal → approval → export worked; unapproved/replayed exports refused |
-| `aegis demo` | Synthetic incident classified, approval gate and replay rejection demonstrated, patch exported, recovery explicitly not executed |
-| `aegis evaluate` | 18/18 authored labels matched; comparator 10/18; seven abstentions; zero disallowed or missed candidate flags |
+| Unit/API/storage/execution/ledger suite | 76 tests passed without warnings |
+| Ruff lint and formatting, JavaScript syntax | Passed |
+| Synthetic regression | 18/18 authored labels; simple comparator 10/18; seven abstentions |
+| Real current-rollout collection | Healthy Deployment and running digest observed with reader credential |
+| Actual reader patch and Secret request | Both refused by Kubernetes RBAC |
+| Actual image-pull/crash/OOM/scheduling injection | Expected classes observed; unsupported recovery proposals refused |
+| Actual execution approval gates | Unapproved, wrong-purpose export capability, stale resourceVersion and consumed capability refused |
+| Actual rollback | Conditional patch accepted; desired rollout and approved running digest verified |
+| Independent demo service check | Same idempotency key/result persisted across rollback; conflicting amount refused |
+| Actual browser workbench | Connected with existing local sign-in; investigated, reviewed, explicitly approved and downloaded one synthetic guarded patch |
+| Packaging | Source distribution/wheel include fixtures and browser assets; installation checked independently |
 
-The saved [evaluation](../evaluation/latest.json), [demo output](../evaluation/demo.json), and [HTTP smoke observations](../evaluation/http-smoke.json) are actual local outputs. Runtime ids, evidence hashes, timestamps, expiry, and timings vary between runs. The committed demo plan is a historical synthetic artifact, not a current approval or a deployable image.
+The [live report](../evaluation/live/latest.json), individual normalized packets and Markdown reports contain actual observations. The completed run recorded 5.887 seconds from executor start to rollout/digest verification and 38.538 seconds from injection to the harness's independent application check, including deliberate refusal checks. These are single-run automated-lab observations, not human time savings or production MTTR.
 
-## Checks not performed
+The first two harness attempts used a faulty JSON merge patch that removed container security settings. Pod Security admission refused new pods; Aegis returned unknown rather than authorizing recovery. The [first failed-attempt packet](../evaluation/live/attempt-01.json) is retained. Fault injection was corrected to strategic merge. Short-lived lab credentials were refreshed after the host clock advanced. Failed attempts were not rewritten as successful observations.
 
-- No Docker/kind cluster creation, Kubernetes failure injection, real RBAC enforcement, or live rollback/recovery. Collector command behavior was tested at the subprocess boundary with synthetic responses.
-- No real Ollama inference or model-quality evaluation. The optional provider adapter was tested using mocked HTTP responses, malformed outputs, unknown citations, and a timeout.
-- No load test, fleet-scale test, independent security audit, operator study, or measured MTTD/MTTR/business availability.
+## CI and provenance
 
-This is a runnable local vertical slice with documented boundaries, not a production-readiness claim. The next validation target is the optional [kind experiment](../lab/README.md) on a host with its prerequisites.
+The project is in the private [07abhi9av/aegis-sre repository](https://github.com/07abhi9av/aegis-sre). The initial 56-test slice passed GitHub CI; v1 expands it to 76 tests and adds a separate real kind job. Official checkout/setup/upload actions are pinned to verified immutable release commits. [Current Actions status](https://github.com/07abhi9av/aegis-sre/actions) is the authority for a particular pushed revision. Sanitized kind evidence is retained as a seven-day CI artifact; generated credential paths are excluded.
 
-## GitHub publication follow-up — November 30, 2026
+The [synthetic evaluation](../evaluation/latest.json), [offline demo](../evaluation/demo.json), and earlier [HTTP smoke observations](../evaluation/http-smoke.json) remain reproducible. Runtime ids, hashes, timestamps, expiry and timings vary. Saved proposals are historical evidence, not current approval capabilities.
 
-The repository was published privately to `07abhi9av/aegis-sre`. The [first hosted CI run](https://github.com/07abhi9av/aegis-sre/actions/runs/46297294060) passed on Ubuntu with Python 3.13, including dependency installation, lint/format checks, all 56 tests, the CLI demo, and evaluation. It flagged deprecated Node 20 action runtimes. The workflow was then updated to verified official Node 24 action releases, pinned to immutable commit SHAs. Subsequent run status is available in the repository's Actions tab.
+## Not measured
 
-The local API was also started using `scripts/run_local.py`, verified over authenticated loopback HTTP, and the synthetic CLI demo was executed again. The generated API token and runtime data stay under the ignored `.aegis/` directory. No live Kubernetes or real-model inference claim is added by this publication check.
+No production access, load/fleet trial, independently authenticated approval, immutable audit service, external security certification, operator study, production MTTD/MTTR, or real-model quality benchmark is claimed. The synthetic ledger checks one application invariant; they do not establish general financial correctness or compliance.

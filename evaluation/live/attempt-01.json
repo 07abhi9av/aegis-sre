@@ -1,0 +1,47 @@
+{
+  "result": "failed_harness_attempt",
+  "reason": "JSON merge patch replaced the container list and removed securityContext. Pod Security admission refused pod creation. Harness corrected to strategic merge for fault injection.",
+  "snapshot": {
+    "source": "live",
+    "context": "kind-aegis",
+    "collected_at": "2026-11-29T19:04:08.484387Z",
+    "deployment": {
+      "name": "payment-api",
+      "namespace": "aegis-demo",
+      "uid": "38239a9c-48b9-4c39-83de-98f1770bc28f",
+      "resource_version": "996",
+      "generation": 2,
+      "observed_generation": 2,
+      "desired": 1,
+      "available": 0,
+      "updated": 0,
+      "container": "payment-api",
+      "image": "example.invalid/aegis/payment-api:missing"
+    },
+    "pods": [],
+    "complete": false,
+    "gaps": [
+      "missing_current_pods"
+    ]
+  },
+  "diagnosis": {
+    "cause": "unknown",
+    "summary": "Evidence is incomplete, contradictory, or outside the supported single-container rollout scope. No remediation is proposed.",
+    "evidence": [
+      {
+        "ref": "/deployment/image",
+        "fact": "Rollout image: example.invalid/aegis/payment-api:missing"
+      },
+      {
+        "ref": "/deployment/available",
+        "fact": "Available 0/1; observed generation 2/2"
+      }
+    ],
+    "next_checks": [
+      "Collect complete evidence and investigate manually. Do not infer health from missing data."
+    ],
+    "rollback_candidate": false,
+    "certainty": "insufficient"
+  },
+  "recovery_attempted": false
+}

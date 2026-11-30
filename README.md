@@ -1,71 +1,91 @@
 # Aegis SRE
 
-**Evidence-first Kubernetes rollout triage with approval-gated remediation proposals.**
+**A local-first Kubernetes incident workbench with evidence-backed investigation and guarded recovery.**
 
-A deployment loses all available replicas after an image change. The on-call engineer needs to distinguish image retrieval failures, container crashes, OOM terminations, and placement failures before selecting a recovery action. Aegis assembles a small evidence packet, identifies the observed failure class, and can propose a return to an operator-recorded healthy image digest.
+An image rollout leaves a service unavailable. Aegis collects the current rollout's evidence, distinguishes retrieval, crash, OOM, and scheduling symptoms, and refuses unsupported recovery actions. A reviewed, digest-pinned rollback can be exported or executed by a separate, restricted local-lab CLI. The web service never holds a cluster write credential.
 
-The first slice targets single-container Deployments in a disposable local `kind-aegis` cluster, namespace `aegis-demo`. This is an engineering prototype for a control pattern relevant to fintech infrastructure; it is not a payment system or a production incident platform.
+The flagship use case is **reviewable infrastructure recovery with evidence and verification**, demonstrated against a small persistent, idempotent synthetic payments ledger. This is not a real payment processor, autonomous production operator, or claim of fintech compliance.
 
-## Try it without Kubernetes
+## Start the workbench
 
-Requires Python 3.11+; Python 3.13 was used for the recorded local run. No cloud account, Docker, API key, or model is needed. The initial installation downloads Python packages; replay itself needs no network.
+Python 3.11+ is required; the recorded Mac run uses Python 3.13.11.
 
 ```sh
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.lock
 python -m pip install --no-deps -e .
+python scripts/run_local.py
+```
+
+Open [the workbench](http://127.0.0.1:8000/). Use the private token in `.aegis/api-token` to connect. The token and runtime database are ignored by Git. The current browser tab remembers its session; do not share the token. [The API explorer](http://127.0.0.1:8000/docs) remains available.
+
+The workbench supports scenario investigation, evidence review, saved live incident packets, Markdown incident downloads, exact-change review, explicit synthetic approval, one-time patch export, and action history. Live planning/execution stay in the CLI with dedicated credentials. No cloud account, cluster, model, or API key is needed for offline replay after installation.
+
+```sh
 aegis demo
 aegis investigate --fixture oom
+aegis investigate --fixture mixed-failures
 aegis evaluate
+```
+
+Replay mode is visibly synthetic. Its `example.invalid` digests are deliberately not deployable. The replay API cannot authorize a live execution.
+
+## Run the real local experiment
+
+Install Docker/kind, or use the free Colima runtime on a Mac. The following creates a dedicated 4 GiB VM without mounting your home directory or changing the active Docker context:
+
+```sh
+brew install colima docker kind
+colima start aegis --cpus 2 --memory 4 --disk 20 --vm-type vz --mount none --ssh-config=false --activate=false
+export DOCKER_HOST="unix://$HOME/.colima/aegis/docker.sock"
+sh lab/up.sh
+python scripts/validate_live.py
+```
+
+Do not run `lab/up.sh` over an existing cluster of the same name. It creates `kind-aegis`, uses only generated lab kubeconfigs, binds the demo service to `127.0.0.1:18080`, and starts a synthetic workload with no external payment calls. The harness injects four real faults, explicitly auto-approves only its disposable workload, checks Kubernetes RBAC and stale/replayed approval rejection, restores the approved image, checks persistent idempotency, and returns the workload to healthy state. It does not ask for human input or represent its automatic approval as human review.
+
+Generated credentials remain under ignored `lab/generated/`. They are short-lived and refreshed by the experiment helper. The lab consumes local CPU, memory, disk, and public image downloads; it does not provision paid cloud. See [the lab guide](lab/README.md) for the manual CLI workflow and cleanup.
+
+## What was actually measured
+
+The committed [local live experiment](evaluation/live/latest.json) records real Kubernetes v1.37.0 observations on an Apple Silicon Mac:
+
+- Image-pull, crash-loop, OOM, and scheduling injections produced the expected observed classes.
+- Nine acceptance checks passed, including real reader RBAC denial, stale resourceVersion refusal, purpose-specific approval, rollback verification, replay rejection, and preserved ledger idempotency across recovery.
+- The approved rollback's rollout/digest verification took **5.887 seconds** in that experiment. Fault injection through independent application verification took **38.538 seconds**, including harness safety checks. These are one-run automation observations, not production MTTR or human response-time measurements.
+- A four-command manual collection runbook returned 84,418 bytes; the normalized Aegis packet was 753 bytes for that state. Both used four resource reads, with an additional initial config inspection in Aegis. Collection times were similar. No claim of fewer network calls or human time saved is made.
+
+The initial failed harness attempt is also [preserved](evaluation/live/attempt-01.json): an incorrect merge patch removed security settings, Kubernetes refused pod creation, and Aegis abstained. Failed attempts are not silently counted as successes.
+
+[The 18-case synthetic development evaluation](evaluation/latest.json) remains a regression test, not an independent accuracy benchmark. The simple phase/status comparator is deliberately limited. [Evaluation design](docs/evaluation.md) separates observed behavior from hypotheses about operator usefulness.
+
+## Safety and engineering decisions
+
+- Investigation uses read-only credentials, explicit lab configuration, TLS-verified loopback endpoints, controller ownership, and full current-template matching. No default or employer kubeconfig is discovered.
+- Missing evidence, conflicting failure classes, historical/unrelated pods, and unsupported shapes cannot silently authorize recovery. An observed symptom is not a proven deep root cause.
+- Only a fully unavailable image-pull rollout can produce a rollback proposal. The healthy baseline must match source, context, namespace, workload UID, and container, be less than 24 hours old, and contain an immutable digest.
+- Approval binds the full reviewed plan, expires within five minutes, and is scoped to `export` or `execute`. Export capabilities cannot execute; synthetic evidence cannot authorize live writes.
+- The isolated CLI executor rechecks reader/writer target identity, rebuilds the allowed patch, consumes the token durably before writes, performs server dry-run, checks expiry again, and applies UID/resourceVersion/container/image preconditions. There are no automatic write retries.
+- Verification checks desired rollout availability and the approved running digest. The harness separately checks application idempotency. Ambiguous write responses are recorded as `uncertain`, not retried or declared recovered.
+- Optional local Ollama prose receives only minimized classification facts and reference paths. It never controls diagnosis, policy, approval, or execution.
+
+## Verify and reproduce
+
+```sh
 pytest -q
+ruff check src tests scripts
+ruff format --check src tests scripts
+node --check src/aegis/web/app.js
+python -m build
 ```
 
-`aegis demo` investigates a synthetic image-pull incident, demonstrates rejection before approval, auto-approves **only this synthetic demonstration**, exports a guarded JSON Patch, and demonstrates that its approval token cannot be reused. It never contacts a cluster. It does not execute a rollback or claim recovery. The synthetic digest uses `example.invalid` and is deliberately not a deployable image.
+GitHub Actions runs unit/API/storage/ledger checks and a separate real kind integration experiment. Integration artifacts include only sanitized evidence, never generated kubeconfigs or tokens. [Validation notes](docs/validation.md) distinguish local results from CI status.
 
-## What is implemented
+## Scope and tradeoffs
 
-- Deterministic investigation using Deployment → ReplicaSet → Pod ownership and current pod-template identity. Old or unrelated pods cannot determine the current incident.
-- Evidence references, explicit uncertainty, and abstention for incomplete or unsupported situations. An image-pull symptom does not prove a missing image tag; an OOM termination does not prove a memory leak.
-- Read-only live collection through fixed `kubectl get` operations, an explicit dedicated kubeconfig, and a TLS-verified loopback API endpoint. No logs, Secrets, ConfigMaps, environment values, or event messages are persisted. Raw object responses exist temporarily in collector memory.
-- One narrowly permitted remediation proposal: fully unavailable image-pull rollout → operator-recorded healthy immutable digest, matching context, namespace, Deployment UID, and container.
-- A full-plan review hash, five-minute approval/evidence validity, one-time hashed approval tokens, transactional SQLite history, and evidence-change rejection at export. The patch tests UID, resourceVersion, container name, and current image before replacement.
-- A local FastAPI replay API with bearer authentication. Live collection is CLI-only; there is no cluster mutation endpoint.
-- Optional local Ollama explanation. It receives only the rule result and allowed evidence-reference paths. It cannot change diagnosis, policy, approvals, or patches.
+This completed v1 deliberately supports one local cluster, one namespace, single-container Deployments, and one bounded recovery action. It includes 76 automated tests, a real failure laboratory, a browser workbench, portable packaging, locked dependencies, CI, and an auditable experiment record. It does not claim production authorization, two-person identity controls, immutable audit, multi-cluster operations, SLO monitoring, operator-study time savings, or real-model quality.
 
-## Local API
+For GitOps-managed services, change the owning Git repository rather than issuing out-of-band patches. Terraform, Helm, Prometheus/Loki, multi-cluster agents, and RAG are not prerequisites for this product's initial validated job.
 
-From the repository root, start the API with a private token saved automatically in the ignored `.aegis/api-token` file:
-
-```sh
-.venv/bin/python scripts/run_local.py
-```
-
-The server stays in the foreground; stop it with Ctrl-C. Open the local API explorer below, click **Authorize**, and paste the token from that file. To supply your own token instead:
-
-```sh
-export AEGIS_API_TOKEN="$(python -c 'import secrets; print(secrets.token_urlsafe(32))')"
-aegis serve
-```
-
-Open [the local API explorer](http://127.0.0.1:8000/docs), use **Authorize** with the token, then try `POST /incidents` with `{"fixture":"bad-image"}`. The replay API accepts named synthetic fixtures, not uploaded arbitrary files or cluster commands. See [the complete reproducible demo](docs/demo.md) for review and export steps.
-
-For an already installed local model:
-
-```sh
-aegis investigate --fixture bad-image --explain-model YOUR_LOCAL_MODEL
-```
-
-No model is downloaded or contacted by default. Keep Ollama in local-only mode with a local model; Aegis does not control an independently configured Ollama daemon's upstream behavior. Generated prose is explicitly untrusted. Provider failures fall back to the deterministic result. No real-model quality claim is made.
-
-## Evaluation and limits
-
-[Recorded results](evaluation/latest.json) come from running `aegis evaluate` on 18 hand-authored synthetic development cases. [Acceptance criteria and evaluation design](docs/evaluation.md) distinguish classification consistency, policy checks, and production impact. The comparator is a simple phase/status heuristic; it is not a human SRE benchmark. These cases are not an independent holdout.
-
-The repository also contains an optional [kind lab](lab/README.md), scoped read-only RBAC, unit and API workflow tests, and CI configuration. The initial host had no Docker or kind, so **no real Kubernetes failure injection, live rollback, MTTD, MTTR, service availability, or LLM-quality measurement is reported**. See [validation](docs/validation.md) for the exact checks performed.
-
-## Design and next steps
-
-[Architecture and tradeoffs](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Demo](docs/demo.md) · [Evaluation](docs/evaluation.md)
-
-The next useful milestone is an independently reproduced kind run with real registry failure injection and read-only RBAC denial checks, followed by an operator trial measuring investigation effort. Only after that should a separate executor or GitOps pull-request adapter be considered. Helm packaging, Terraform, multi-cluster support, Prometheus ingestion, and an autonomous agent loop are intentionally deferred until a measured requirement justifies them.
+[Architecture](docs/architecture.md) · [Threat model](docs/threat-model.md) · [Demo](docs/demo.md) · [Evaluation](docs/evaluation.md) · [Release scope](docs/release-v1.md)

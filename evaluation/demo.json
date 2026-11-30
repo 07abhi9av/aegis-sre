@@ -1,6 +1,6 @@
 {
   "mode": "synthetic-only; demonstration auto-approval, no cluster contacted",
-  "incident_id": "fe1cff748775045a79988bc5dce8ea16",
+  "incident_id": "54ec56c2f61c420e535b30f9d43cca57",
   "diagnosis": {
     "cause": "image_pull",
     "summary": "Current rollout containers cannot pull their configured image. The registry, credentials, network, and image reference still need investigation.",
@@ -28,8 +28,8 @@
   },
   "plan": {
     "plan": {
-      "id": "3e6598aa8dcc361a93f982ffe868d658",
-      "snapshot_hash": "e529f80886198d38f2583539bf68e2bcd2aadbc878b425fc8fa3215b229fd0e4",
+      "id": "dba608b43d2b0f71b7f8905923145f2d",
+      "snapshot_hash": "bc4f9bc065d2ee76973e0b7282d0e25bcfad692813971ff8b40d28ca10cfa5c6",
       "source": "synthetic",
       "context": "kind-aegis",
       "namespace": "aegis-demo",
@@ -47,11 +47,11 @@
         "container": "payment-api",
         "image": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "approved_by": "synthetic-demo",
-        "recorded_at": "2026-11-29T18:37:50.495856Z"
+        "recorded_at": "2026-11-30T15:17:42.065910Z"
       },
       "container": "payment-api",
-      "created_at": "2026-11-29T18:37:50.496401Z",
-      "expires_at": "2026-11-29T18:42:50.495550Z",
+      "created_at": "2026-11-30T15:17:42.066699Z",
+      "expires_at": "2026-11-30T15:22:42.065621Z",
       "patch": [
         {
           "op": "test",
@@ -79,21 +79,21 @@
           "value": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
         }
       ],
-      "risk": "A previous healthy digest does not prove business or schema compatibility. Operator must review rollback compatibility. Export only; no cluster writes. For GitOps, change the desired image in Git instead of applying an out-of-band patch.",
+      "risk": "A previous healthy digest does not prove business or schema compatibility. Review compatibility before approval. Export is the default; a separate execution approval and dedicated local-lab write credential are required for the CLI executor. For GitOps, change the desired image in Git instead of applying an out-of-band patch.",
       "verification": [
         "Deployment observedGeneration reaches generation and all desired replicas are updated/available.",
         "Current pods are ready and reference the approved digest.",
         "Verify application success rate, latency, and payment correctness independently; readiness is insufficient."
       ]
     },
-    "review_hash": "d21cf382c8b17daf682b11cd5f7a1c3d3a2c6053b89506c63e1cb6bf70471e6a"
+    "review_hash": "a7854720a1cf0cdc4b8d9770dae6195b4b80f99925072f9db4417095f71bddd6"
   },
   "unapproved_export_blocked": true,
   "approval_replay_blocked": true,
   "artifact": {
     "schema_version": 1,
     "mode": "synthetic-only",
-    "plan_id": "3e6598aa8dcc361a93f982ffe868d658",
+    "plan_id": "dba608b43d2b0f71b7f8905923145f2d",
     "context": "kind-aegis",
     "namespace": "aegis-demo",
     "deployment": "payment-api",
@@ -124,8 +124,8 @@
         "value": "example.invalid/aegis/payment-api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
       }
     ],
-    "expires_at": "2026-11-29T18:42:50.495550+00:00",
-    "warning": "A previous healthy digest does not prove business or schema compatibility. Operator must review rollback compatibility. Export only; no cluster writes. For GitOps, change the desired image in Git instead of applying an out-of-band patch."
+    "expires_at": "2026-11-30T15:22:42.065621+00:00",
+    "warning": "A previous healthy digest does not prove business or schema compatibility. Review compatibility before approval. Export is the default; a separate execution approval and dedicated local-lab write credential are required for the CLI executor. For GitOps, change the desired image in Git instead of applying an out-of-band patch."
   },
   "recovery": "NOT EXECUTED. Patch export is not recovery or proof of business health."
 }

@@ -2,4 +2,6 @@ include requirements.lock
 recursive-include docs *.md
 recursive-include lab *.md *.yaml *.py *.sh
 recursive-include evaluation *.json
+recursive-include evaluation *.md
+recursive-include src/aegis/web *.html *.css *.js
 recursive-include scripts *.py

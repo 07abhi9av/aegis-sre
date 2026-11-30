@@ -1,57 +1,52 @@
 # Acceptance criteria and evaluation design
 
-## Concrete problem and value hypothesis
+## Concrete problem
 
-When a new container image leaves a Kubernetes Deployment unavailable, engineers must collect and correlate rollout ownership, current pod states, and prior healthy image identity. Mistaking a historical OOM, an unrelated failed pod, or a scheduling problem for a bad release can create a second incident. Aegis should produce an inspectable evidence packet and a tightly constrained recovery proposal without needing write access.
+An on-call engineer needs a trustworthy packet about the current failed rollout, a bounded proposed action, and proof of what happened after an approved change. A misleading historical OOM, unrelated failed pod, stale version, or ambiguous write response must not silently cause a second change.
 
-The value hypothesis is reduced investigation effort and fewer unsupported changes. This version measures classifier/policy behavior on controlled evidence. It does not establish time saved for engineers or production incident impact.
+The value hypothesis is less investigation/review effort and fewer unsupported changes. V1 establishes real mechanism behavior and reproducibility. It does not claim to have established human time savings, a production MTTR reduction, or fleet-wide diagnostic accuracy.
 
-## v0.1 acceptance criteria
+## V1 acceptance criteria
 
-| Criterion | Required result | Verification |
+| Criterion | Required behavior | Actual verification |
 |---|---|---|
-| Reproducible local path | One `aegis demo` command after install; no cluster/key/model needed | CLI workflow test and saved demo output |
-| Supported observations | Correct failure class for image pull, OOM, crash loop, scheduling, healthy | Labeled synthetic fixture cases |
-| Uncertainty | Unknown for missing evidence, mixed causes, unobserved generation, unsupported containers | Fixture and normalization tests |
-| Evidence provenance | Every diagnosis reference resolves to the normalized snapshot | Parameterized reference-resolution test |
-| Noise resistance | Old/unrelated pods and stale events do not drive current diagnosis | Ownership/template/noise cases |
-| Proposal precision | Zero candidates for cases labeled unsafe/out of scope | Full development-case comparison and planner refusal tests |
-| Human review binding | Exact full-plan hash required; stale and mismatched target/baseline rejected | Workflow tests |
-| Approval control | Unapproved, wrong-token, expired, replayed exports denied; concurrent attempts yield exactly one export | API/storage/concurrency tests |
-| No collector writes | Only fixed read commands; reject remote endpoints and credential plugins | Mocked subprocess-boundary tests and code inspection |
-| No raw incident text to model | Only minimized rule-result fields sent; unknown references/schema violations/timeouts fall back | Mock local-provider tests |
-| Honest recovery boundary | No endpoint/CLI command applies a patch; demo states recovery not executed | API/CLI tests and documentation |
-| Reproducibility | Locked dependencies, passing tests/lint, package includes fixtures, API smoke run | Recorded local validation |
+| Local usability | Browser incident/evidence/review/export workflow and CLI replay | Actual browser flow, API and CLI tests |
+| Evidence fidelity | Ownership/template filtering; evidence references resolve | Fixture/noise/reference tests and actual live packet collection |
+| Supported observations | Image-pull, crash-loop, OOM, scheduling and healthy observed correctly | 18 synthetic cases plus four real kind fault classes and healthy snapshots |
+| Abstention | Incomplete, conflicting, unsupported observations cannot authorize recovery | Synthetic cases and real admission-refused harness attempt |
+| Least-privilege investigation | Reader cannot mutate the target or read Secrets | Actual forbidden requests, not only can-i output |
+| Proposal policy | Only fully unavailable image-pull rollout with a matching recent healthy digest | Planner and negative real-fault tests |
+| Review binding | Full plan hash, evidence identity/version, baseline matching and TTL | Unit tests and actual resourceVersion drift refusal |
+| Purpose isolation | Export tokens cannot execute; synthetic evidence cannot authorize live writes | Unit/API tests and real export-token execution refusal |
+| One-time execution | Exactly one concurrent claim; consumed token cannot replay | SQLite concurrency tests and real execution replay refusal |
+| Write failure semantics | Reject before apply; ambiguous reply is uncertain; crashes do not restore token | Mocked boundary tests; real conditional patch exercised |
+| Recovery | Actual approved image, rollout availability and running digest verified | Real local rollback observed by reader credential |
+| Independent service invariant | Idempotent result survives recovery; changed payload rejected | Persistent local ledger before/after rollback plus concurrent ledger unit tests |
+| Optional LLM containment | No free text or write authority; malformed/unknown references/timeouts fall back | Mocked provider tests; no real-model quality claim |
+| Reproducibility | Locked install, tests/lint, packaged fixtures/UI, repeated kind experiment | Local checks, artifact inspection, and supplied CI integration job |
 
-The live Kubernetes adapter has **mocked-boundary validation only** in the recorded host run. Real kind execution is an additional milestone, not a satisfied live-cluster acceptance claim.
+## Three evidence layers
 
-## Baseline
+**Synthetic regression.** `aegis evaluate` runs 18 hand-authored development cases. Aegis matches 18 labels; the first-pod phase/status comparator matches 10. Both share normalized current-rollout evidence, so this does not independently measure collector improvements. Seven unknown results are intentional abstentions. The cases are neither independent holdout nor production samples. Candidate flags are checked separately from complete planner/executor preconditions.
 
-The comparator uses only the first pod's phase and waiting reason: Pending → scheduling; CrashLoopBackOff → crash_loop; ready Running → healthy; otherwise unknown. This represents a limited first glance at pod state, not a skilled engineer or a fair test of all conventional troubleshooting. Its purpose is to make the ownership/termination/uncertainty rules' effect visible.
+**Real local fault experiment.** `python scripts/validate_live.py` executes against real Kubernetes, with four intentionally injected failure mechanisms and a synthetic service. The report includes tool versions, expected/observed classifications, nine refusal/recovery acceptance checks, actual executor verification, application invariant checks and timings. The harness explicitly auto-approves its disposable workload; it does not represent automatic approval as human review. One completed local run per fault is recorded, alongside an earlier failed harness attempt. These are observations, not statistical confidence bounds.
 
-Both methods receive the same normalized current-rollout packet. The comparison therefore does not independently measure the benefit of collector ownership filtering; dedicated noise tests cover that behavior.
+**Manual collection runbook comparison.** The harness issues four read-only commands: Deployment, ReplicaSets, Pods and Events as JSON. It records elapsed collection time and raw bytes. Aegis performs four resource reads including its Deployment re-read, plus initial configuration inspection; it emits a small normalized packet. Raw payload size includes accumulated lab event history, including failed injection attempts. The observed collection times are similar. This comparison measures assembly/data presentation, not expert diagnosis, completeness of all required troubleshooting information, or human time saved.
 
-The 18 committed cases are synthetic, author-labeled, small, and used during implementation. They cover positive cases and operational counterexamples. There is no independent holdout, blinded labeling, production sampling, or statistical confidence claim. A perfect match here demonstrates regression consistency only.
-
-## Reproduce
+## Reproduce without hand-editing results
 
 ```sh
 aegis evaluate > evaluation/latest.json
 pytest -q
-ruff check src tests
-ruff format --check src tests
+ruff check src tests scripts
+ruff format --check src tests scripts
+python scripts/validate_live.py
 ```
 
-The report includes each expected/actual classification, proposal eligibility, comparator output, abstention count, false/missed proposal-candidate counts, host/Python details, and classifier-only latency. The report is generated by executable code; do not hand-edit results.
+Use the [lab setup](../lab/README.md) before the final command. Results overwrite latest files, so retain/review prior runs when comparing changes. Generated kubeconfigs and tokens must never be copied into artifacts. Artifact timestamps, ids, versions and timing observations vary.
 
-`unsafe_proposal_candidates` measures only the candidate flag against fixture labels. It does not measure live action safety or include every planner precondition. Those gates have separate tests. Abstention is expected for unsupported evidence and is counted separately from coverage. No LLM contributes to the classifier benchmark.
+Synthetic classifier timings exclude collection, storage, review, LLM and recovery. Live executor elapsed time measures patch/digest-rollout verification. Failure-to-application time includes fault injection, the harness's refusal checks, plan/approval, rollback and an independent synthetic application check. Neither is production MTTR; there is no alert-detection loop, so MTTD is unmeasured.
 
-Timing covers a single in-process call per case, excluding JSON loading, kubectl, SQLite, approval, LLM, networking, and recovery. P50/p95 are local computational observations, not investigation or recovery time. No timing threshold is used as a product success claim.
+## Remaining empirical limits
 
-## Next measurements
-
-1. Reproduce the optional kind lab on a machine with Docker/kind, record exact tool versions, collected snapshots, observed diagnosis, RBAC denial, proposal, and manual recovery verification. Do not populate results until executed.
-2. Add independently authored cases with registry auth failures, transient registry outages, deployment churn, admission mutations, and conflicting signals. Keep them unseen while changing rules.
-3. Run a counterbalanced operator study with a fixed incident set and a written kubectl runbook comparator. Measure time to correct diagnosis, commands used, wrong actions proposed, abstention, and review effort. Record failed attempts too.
-4. Measure MTTD only after implementing a detection path with known injection/detection timestamps. Measure MTTR only after implementing and observing recovery, including application-level success. This slice measures neither.
-5. Evaluate optional model explanations separately with blinded factuality/citation review, privacy checks, provider latency, token counts, and energy/cost where measurable. No model benchmark has been run yet.
+An independent operator study, blinded cases, multi-cluster/fleet-scale trials, production traffic, image supply-chain validation, and actual local-model factuality/cost evaluation have not been performed. A counterbalanced human study should compare Aegis with a written kubectl runbook, record time to correct diagnosis, wrong actions, abstention, and review effort. That would test the usefulness hypothesis; it cannot be replaced by more synthetic tests.

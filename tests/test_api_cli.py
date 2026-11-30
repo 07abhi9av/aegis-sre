@@ -77,7 +77,9 @@ async def test_replay_api_cannot_bypass_live_recollection(tmp_path):
         base_url="http://test",
         headers={"Authorization": f"Bearer {token}"},
     ) as client:
-        assert (await client.get(f"/incidents/{ident}")).status_code == 409
+        assert (await client.get(f"/incidents/{ident}")).status_code == 200
+        assert (await client.get(f"/incidents/{ident}/report")).status_code == 200
+        assert (await client.post(f"/incidents/{ident}/demo-plan", json={})).status_code == 409
         assert (
             await client.post(f"/incidents/{ident}/plans", json=b.model_dump(mode="json"))
         ).status_code == 409

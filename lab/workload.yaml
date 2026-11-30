@@ -1,4 +1,4 @@
-# Synthetic HTTP workload. No real payment processing or data.
+# Synthetic idempotent ledger. No real payment processing or data.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,6 +6,8 @@ metadata:
   namespace: aegis-demo
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: aegis-payment-demo
@@ -19,19 +21,26 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         runAsGroup: 65532
+        fsGroup: 65532
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: payment-api
-          image: python:3.13-alpine
+          image: docker.io/library/python:3.13-alpine
           imagePullPolicy: IfNotPresent
           workingDir: /tmp
-          command: [python, -m, http.server, "8080", --bind, 0.0.0.0]
+          command: [python, /app/app.py]
+          volumeMounts:
+            - name: app
+              mountPath: /app
+              readOnly: true
+            - name: ledger
+              mountPath: /data
           ports:
             - containerPort: 8080
           readinessProbe:
             httpGet:
-              path: /
+              path: /healthz
               port: 8080
             initialDelaySeconds: 2
             periodSeconds: 2
@@ -47,3 +56,35 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+      volumes:
+        - name: app
+          configMap:
+            name: aegis-payment-app
+        - name: ledger
+          persistentVolumeClaim:
+            claimName: aegis-ledger
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: aegis-ledger
+  namespace: aegis-demo
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-api
+  namespace: aegis-demo
+spec:
+  type: NodePort
+  selector:
+    app: aegis-payment-demo
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30080

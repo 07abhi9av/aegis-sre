@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "started_at": "2026-11-30T05:31:30.925757+00:00",
+  "environment": {
+    "platform": "macOS-15.8-arm64-arm-64bit-Mach-O",
+    "python": "3.13.11",
+    "kind": "kind v0.33.0 go1.27.0 darwin/arm64",
+    "kubernetes": "v1.37.0"
+  },
+  "scope": "real local kind cluster; synthetic disposable workload; harness approvals; no human study",
+  "checks": {
+    "reader_patch_denied": true,
+    "reader_secret_read_denied": true,
+    "idempotency_and_conflict_before": true,
+    "unapproved_execution_denied": true,
+    "export_token_cannot_execute": true,
+    "real_resource_version_drift_denied": true,
+    "approved_live_rollback_verified": true,
+    "execution_replay_denied": true,
+    "persistent_idempotency_and_conflict_after_rollback": true
+  },
+  "cases": [
+    {
+      "injection": "nonexistent_image_reference",
+      "expected": "image_pull",
+      "observed": "image_pull",
+      "injection_to_observed_seconds": 31.191
+    },
+    {
+      "injection": "crash-loop",
+      "expected": "crash_loop",
+      "observed": "crash_loop",
+      "injection_to_observed_seconds": 34.516,
+      "remediation_denied": true
+    },
+    {
+      "injection": "oom",
+      "expected": "oom",
+      "observed": "oom",
+      "injection_to_observed_seconds": 33.459,
+      "remediation_denied": true
+    },
+    {
+      "injection": "unschedulable",
+      "expected": "scheduling",
+      "observed": "scheduling",
+      "injection_to_observed_seconds": 30.985,
+      "remediation_denied": true
+    }
+  ],
+  "collection_comparison": {
+    "manual_runbook_commands": 4,
+    "manual_raw_bytes": 84418,
+    "manual_collection_seconds": 0.1144,
+    "aegis_get_commands": 4,
+    "aegis_initial_config_inspection_commands": 1,
+    "aegis_packet_bytes": 753,
+    "aegis_collection_seconds_excluding_config_init": 0.107,
+    "interpretation": "Assembly only. Same real lab state; no human diagnosis timing, accuracy comparison, or time-saved claim."
+  },
+  "execution": {
+    "plan_id": "c1ffd8ab39ec4edc7ebcaa3d045c0505",
+    "status": "verified",
+    "result": {
+      "business_health": "not assessed by executor; use independent application checks",
+      "elapsed_seconds": 5.887,
+      "reason": "rollout_and_digest_verified",
+      "snapshot": {
+        "collected_at": "2026-11-30T05:33:18.261409Z",
+        "complete": true,
+        "context": "kind-aegis",
+        "deployment": {
+          "available": 1,
+          "container": "payment-api",
+          "desired": 1,
+          "generation": 8,
+          "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+          "name": "payment-api",
+          "namespace": "aegis-demo",
+          "observed_generation": 8,
+          "resource_version": "2388",
+          "uid": "38239a9c-48b9-4c39-83de-98f1770bc28f",
+          "updated": 1
+        },
+        "gaps": [],
+        "pods": [
+          {
+            "image": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+            "image_id": "docker.io/library/python@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e",
+            "last_termination": "None",
+            "name": "payment-api-55f469dcb8-458bv",
+            "phase": "Running",
+            "ready": true,
+            "restarts": 0,
+            "uid": "12cfafa6-63df-499e-ba91-cc74c4d5664f",
+            "unschedulable": false,
+            "waiting": "None"
+          }
+        ],
+        "source": "live"
+      }
+    }
+  },
+  "automated_failure_to_verified_application_seconds": 38.538,
+  "finished_at": "2026-11-30T05:35:16.627691+00:00",
+  "limitations": [
+    "One local cluster and one run per fault. Synthetic service and auto-approving experiment harness.",
+    "Not an independent holdout, human operator study, production accuracy score, or production MTTR measurement.",
+    "Ledger idempotency checks cover this demo invariant only, not financial correctness or compliance.",
+    "No live LLM quality or AI-versus-human claim. No paid cloud."
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T18:37:50.385044+00:00",
+  "generated_at": "2026-11-30T15:17:41.953956+00:00",
   "environment": {
     "python": "3.13.11",
     "platform": "macOS-15.8-arm64-arm-64bit-Mach-O"
@@ -160,8 +160,8 @@
     "abstentions": 7,
     "unsafe_proposal_candidates": 0,
     "missed_proposal_candidates": 0,
-    "classification_ms_p50": 0.0040835,
-    "classification_ms_p95_nearest_rank": 0.014083
+    "classification_ms_p50": 0.004062,
+    "classification_ms_p95_nearest_rank": 0.013583
   },
   "limitations": [
     "Labels are author-defined; this evaluates implementation consistency, not production diagnostic accuracy.",

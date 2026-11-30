@@ -20,7 +20,7 @@ token_file.write_text(token + "\n")
 token_file.chmod(0o600)
 environment = os.environ.copy()
 environment["AEGIS_API_TOKEN"] = token
-print("Starting Aegis at http://127.0.0.1:8000/docs", flush=True)
+print("Starting Aegis at http://127.0.0.1:8000/ (API reference: /docs)", flush=True)
 print(
     "Use the token in .aegis/api-token to authorize. The token is not printed or committed.",
     flush=True,
