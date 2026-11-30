@@ -41,12 +41,12 @@ PREFIX = [
 STORE = Store(ROOT / ".aegis/state.db")
 OUT = Path(os.environ.get("AEGIS_LIVE_REPORT_DIR", str(ROOT / "evaluation/live"))).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
-subprocess.run(
+subprocess.run(  # noqa: S603 -- trusted helper for the explicitly selected disposable lab
     [sys.executable, str(ROOT / "lab/reader_config.py")],
     check=True,
     capture_output=True,
     timeout=30,
-)  # noqa: S603 -- trusted helper for the explicitly selected disposable lab
+)
 reader = KubectlCollector(READER)
 writer = KubectlCollector(WRITER)
 

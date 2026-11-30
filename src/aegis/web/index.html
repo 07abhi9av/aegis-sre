@@ -1,12 +1,168 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aegis · Reliability workbench</title><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script></head>
-<body><aside class="rail"><div class="brand"><span class="mark">A</span> AEGIS</div><div class="rail-label">RELIABILITY ENGINEERING</div><a href="#workspace" class="active">Incident workbench</a><a href="#history">Action history</a><a href="/docs">API reference</a><div class="rail-bottom"><span class="dot"></span> Local-first deployment<p>Evidence drives decisions.<br>Approvals bound changes.</p><span class="version">v1.0 · isolated lab scope</span></div></aside>
-<main id="workspace"><header><div><div class="eyebrow">OPERATIONS / INCIDENT RESPONSE</div><h1>Reliability workbench</h1><p class="subtle">Understand the failure. Review the change. Verify recovery.</p></div><span class="badge">API has no cluster write credentials</span></header>
-<section class="connection panel"><div><strong id="connection-title">Connect to your local workbench</strong><p class="subtle">Use the private token from <code>.aegis/api-token</code>. It stays in this browser tab.</p></div><form id="connect-form"><label class="sr-only" for="token">API token</label><input id="token" type="password" autocomplete="off" placeholder="Local API token" required><button type="submit">Connect</button></form></section>
-<div id="notice" role="status" aria-live="polite">Connect to load your saved incident packets.</div>
-<section class="scenario panel"><div><div class="eyebrow">CONTROLLED REPLAY</div><h2>Investigate a failure</h2><p class="subtle">Synthetic scenarios exercise the same investigation and review policy. Real lab packets appear after CLI collection.</p></div><div class="scenario-controls"><label for="scenario">Scenario</label><select id="scenario" disabled><option>Connect to load scenarios</option></select><button id="investigate" disabled>Investigate scenario</button></div></section>
-<div class="workspace"><section class="panel packets"><div class="section-heading"><h2>Recent incident packets</h2><button id="refresh" class="quiet" disabled>Refresh</button></div><div id="packets"><p class="empty">Your evidence packets will appear here.</p></div></section>
-<section class="panel detail"><div id="empty-detail" class="empty-state"><div class="empty-icon">◎</div><h2>Start with evidence</h2><p>Select an incident packet or investigate a scenario.<br>Every finding links back to a collected observation.</p></div><article id="incident" hidden><div class="detail-top"><span id="source" class="tag"></span><span id="when" class="subtle"></span></div><h2 id="target"></h2><div class="classification"><span id="cause" class="cause"></span><span id="certainty" class="subtle"></span></div><p id="summary"></p><h3>Observed evidence</h3><div id="evidence"></div><h3>Next investigation steps</h3><ul id="checks"></ul><div class="actions"><button id="propose" disabled>Review rollback proposal</button><button id="report" class="quiet">Download incident packet</button></div><p id="boundary" class="subtle"></p></article></section></div>
-<section id="proposal" class="panel proposal" hidden><div class="eyebrow">REMEDIATION REVIEW / SYNTHETIC EXPORT</div><h2>Review the exact change</h2><p id="risk"></p><dl><dt>Target</dt><dd id="plan-target"></dd><dt>Current image</dt><dd id="before"></dd><dt>Proposed digest</dt><dd id="after"></dd><dt>Expires</dt><dd id="expiry"></dd><dt>Plan review hash</dt><dd id="review-hash"></dd></dl><details><summary>Inspect preconditioned JSON Patch</summary><pre id="patch"></pre></details><label class="review-check"><input id="reviewed" type="checkbox"> I reviewed the target, image change, and compatibility risk.</label><div class="actions"><button id="approve" disabled>Approve this synthetic export</button><button id="export" class="quiet" disabled>Export guarded patch</button></div><p class="subtle">This browser workflow exports proposals. Live execution needs a separate CLI approval and scoped credential.</p></section>
-<section id="history" class="panel history"><div class="section-heading"><div><div class="eyebrow">TRACEABILITY</div><h2>Action history</h2></div><span class="subtle">Local history · not an immutable audit log</span></div><div id="audit"><p class="empty">Connect to inspect recorded workflow transitions.</p></div></section>
-<footer>No employer data. No paid cloud. Model explanations never authorize a change. Pod readiness does not prove business correctness.</footer></main></body></html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aegis · Reliability workbench</title>
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <aside class="rail">
+      <div class="brand"><span class="mark">A</span> AEGIS</div>
+      <div class="rail-label">RELIABILITY ENGINEERING</div>
+      <a href="#workspace" class="active">Incident workbench</a
+      ><a href="#history">Action history</a><a href="/docs">API reference</a>
+      <div class="rail-bottom">
+        <span class="dot"></span> Local-first deployment
+        <p>Evidence drives decisions.<br />Approvals bound changes.</p>
+        <span class="version">v1.0 · isolated lab scope</span>
+      </div>
+    </aside>
+    <main id="workspace">
+      <header>
+        <div>
+          <div class="eyebrow">OPERATIONS / INCIDENT RESPONSE</div>
+          <h1>Reliability workbench</h1>
+          <p class="subtle">
+            Understand the failure. Review the change. Verify recovery.
+          </p>
+        </div>
+        <span class="badge">API has no cluster write credentials</span>
+      </header>
+      <section class="connection panel">
+        <div>
+          <strong id="connection-title">Connect to your local workbench</strong>
+          <p class="subtle">
+            Use the private token from <code>.aegis/api-token</code>. It stays
+            in this browser tab.
+          </p>
+        </div>
+        <form id="connect-form">
+          <label class="sr-only" for="token">API token</label
+          ><input
+            id="token"
+            type="password"
+            autocomplete="off"
+            placeholder="Local API token"
+            required
+          /><button type="submit">Connect</button>
+        </form>
+      </section>
+      <div id="notice" role="status" aria-live="polite">
+        Connect to load your saved incident packets.
+      </div>
+      <section class="scenario panel">
+        <div>
+          <div class="eyebrow">CONTROLLED REPLAY</div>
+          <h2>Investigate a failure</h2>
+          <p class="subtle">
+            Synthetic scenarios exercise the same investigation and review
+            policy. Real lab packets appear after CLI collection.
+          </p>
+        </div>
+        <div class="scenario-controls">
+          <label for="scenario">Scenario</label
+          ><select id="scenario" disabled>
+            <option>Connect to load scenarios</option></select
+          ><button id="investigate" disabled>Investigate scenario</button>
+        </div>
+      </section>
+      <div class="workspace">
+        <section class="panel packets">
+          <div class="section-heading">
+            <h2>Recent incident packets</h2>
+            <button id="refresh" class="quiet" disabled>Refresh</button>
+          </div>
+          <div id="packets">
+            <p class="empty">Your evidence packets will appear here.</p>
+          </div>
+        </section>
+        <section class="panel detail">
+          <div id="empty-detail" class="empty-state">
+            <div class="empty-icon">◎</div>
+            <h2>Start with evidence</h2>
+            <p>
+              Select an incident packet or investigate a scenario.<br />Every
+              finding links back to a collected observation.
+            </p>
+          </div>
+          <article id="incident" hidden>
+            <div class="detail-top">
+              <span id="source" class="tag"></span
+              ><span id="when" class="subtle"></span>
+            </div>
+            <h2 id="target"></h2>
+            <div class="classification">
+              <span id="cause" class="cause"></span
+              ><span id="certainty" class="subtle"></span>
+            </div>
+            <p id="summary"></p>
+            <h3>Observed evidence</h3>
+            <div id="evidence"></div>
+            <h3>Next investigation steps</h3>
+            <ul id="checks"></ul>
+            <div class="actions">
+              <button id="propose" disabled>Review rollback proposal</button
+              ><button id="report" class="quiet">
+                Download incident packet
+              </button>
+            </div>
+            <p id="boundary" class="subtle"></p>
+          </article>
+        </section>
+      </div>
+      <section id="proposal" class="panel proposal" hidden>
+        <div class="eyebrow">REMEDIATION REVIEW / SYNTHETIC EXPORT</div>
+        <h2>Review the exact change</h2>
+        <p id="risk"></p>
+        <dl>
+          <dt>Target</dt>
+          <dd id="plan-target"></dd>
+          <dt>Current image</dt>
+          <dd id="before"></dd>
+          <dt>Proposed digest</dt>
+          <dd id="after"></dd>
+          <dt>Expires</dt>
+          <dd id="expiry"></dd>
+          <dt>Plan review hash</dt>
+          <dd id="review-hash"></dd>
+        </dl>
+        <details>
+          <summary>Inspect preconditioned JSON Patch</summary>
+          <pre id="patch"></pre>
+        </details>
+        <label class="review-check"
+          ><input id="reviewed" type="checkbox" /> I reviewed the target, image
+          change, and compatibility risk.</label
+        >
+        <div class="actions">
+          <button id="approve" disabled>Approve this synthetic export</button
+          ><button id="export" class="quiet" disabled>
+            Export guarded patch
+          </button>
+        </div>
+        <p class="subtle">
+          This browser workflow exports proposals. Live execution needs a
+          separate CLI approval and scoped credential.
+        </p>
+      </section>
+      <section id="history" class="panel history">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">TRACEABILITY</div>
+            <h2>Action history</h2>
+          </div>
+          <span class="subtle">Local history · not an immutable audit log</span>
+        </div>
+        <div id="audit">
+          <p class="empty">Connect to inspect recorded workflow transitions.</p>
+        </div>
+      </section>
+      <footer>
+        No employer data. No paid cloud. Model explanations never authorize a
+        change. Pod readiness does not prove business correctness.
+      </footer>
+    </main>
+  </body>
+</html>
