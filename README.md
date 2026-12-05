@@ -6,6 +6,10 @@ An image rollout leaves a service unavailable. Aegis collects the current rollou
 
 The flagship use case is **reviewable infrastructure recovery with evidence and verification**, demonstrated against a small persistent, idempotent synthetic payments ledger. This is not a real payment processor, autonomous production operator, or claim of fintech compliance.
 
+## Try the demo and contribute
+
+Start with the [reproducible browser and CLI demo](docs/demo.md). Offline replay needs no cloud account, Kubernetes cluster or model after installation. See the [contributor guide](CONTRIBUTING.md), [security policy](SECURITY.md) and [proposed roadmap](ROADMAP.md) for ways to help. The [v1.0.0 release](https://github.com/07abhi9av/aegis-sre/releases/tag/v1.0.0) documents the initial bounded scope.
+
 ## Start the workbench
 
 Python 3.11+ is required; the recorded Mac run uses Python 3.13.11.
